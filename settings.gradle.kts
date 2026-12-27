@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 include(":app")
 include(":feature:movies-list")
 include(":feature:movie-detail")
+include(":feature:basket")
 include(":data:network")
 include(":data:movies")
 include(":data:basket")

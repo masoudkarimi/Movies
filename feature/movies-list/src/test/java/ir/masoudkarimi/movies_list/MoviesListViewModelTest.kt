@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import arrow.core.Either
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.SpyK
 import io.mockk.mockk
@@ -130,6 +131,58 @@ class MoviesListViewModelTest {
             assertThat(updatedState.basketSize).isEqualTo(1)
 
             cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `should keep the same movies when the screen comes back after a while`() = runTest {
+        val mockMovies = listOf(Movie(1, "Movie 1", ""), Movie(2, "Movie 2", ""))
+        coEvery { getMoviesListUseCase() } returns Either.Right(mockMovies)
+        viewModel = createMoviesListViewModel()
+
+        viewModel.uiState.test {
+            testScheduler.advanceUntilIdle()
+            cancelAndIgnoreRemainingEvents()
+        }
+        testScheduler.advanceTimeBy(6_000)
+
+        viewModel.uiState.test {
+            testScheduler.advanceUntilIdle()
+            assertThat(expectMostRecentItem().movies.map { it.movie }).isEqualTo(mockMovies)
+        }
+        coVerify(exactly = 1) { getMoviesListUseCase() }
+    }
+
+    @Test
+    fun `should mark a movie that was added to the basket with different data`() = runTest {
+        val movie = Movie(1, "Movie 1", "")
+        coEvery { getMoviesListUseCase() } returns Either.Right(listOf(movie))
+        basketRepository.add(movie.copy(posterUrl = "still", year = "1994"))
+        viewModel = createMoviesListViewModel()
+
+        viewModel.uiState.test {
+            testScheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            assertThat(state.movies.single().isAddedToBasket).isTrue()
+            assertThat(state.basketPosterUrls).containsExactly("still")
+        }
+    }
+
+    @Test
+    fun `should mark a movie in the basket when the add button is disabled`() = runTest {
+        val movie = Movie(1, "Movie 1", "")
+        coEvery { getMoviesListUseCase() } returns Either.Right(listOf(movie))
+        every { featureFlagRepository.isEnabled(any()) } returns flowOf(false)
+        basketRepository.add(movie)
+        viewModel = createMoviesListViewModel()
+
+        viewModel.uiState.test {
+            testScheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            assertThat(state.isBasketEnabled).isFalse()
+            assertThat(state.movies.single().isAddedToBasket).isTrue()
         }
     }
 }

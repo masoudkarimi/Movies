@@ -6,6 +6,7 @@ import arrow.core.raise.ensure
 import ir.masoudkarimi.basket.BasketError
 import ir.masoudkarimi.basket.BasketRepository
 import ir.masoudkarimi.model.Product
+import ir.masoudkarimi.model.isSameProductAs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -16,22 +17,22 @@ class FakeBasketRepository : BasketRepository {
     private val basketSize = products.map { it.size }
 
     override suspend fun add(product: Product): Either<BasketError, Unit> = either {
-        ensure(product !in products.value) { BasketError.ItemAlreadyExists }
+        ensure(!products.value.has(product)) { BasketError.ItemAlreadyExists }
         products.update {
             it + product
         }
     }
 
     override suspend fun remove(product: Product) = either {
-        ensure(product in products.value) { BasketError.ItemNotFound }
+        ensure(products.value.has(product)) { BasketError.ItemNotFound }
         products.update {
-            it - product
+            it.filterNot(product::isSameProductAs)
         }
     }
 
     override fun observeProduct(product: Product): Flow<Boolean> {
         return products
-            .map { it.contains(product) }
+            .map { it.has(product) }
     }
 
     override fun observeBasketContent(): Flow<List<Product>> {
@@ -45,4 +46,6 @@ class FakeBasketRepository : BasketRepository {
     fun clear() {
         products.update { emptyList() }
     }
+
+    private fun List<Product>.has(product: Product) = any(product::isSameProductAs)
 }
