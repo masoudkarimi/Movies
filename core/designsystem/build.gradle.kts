@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "ir.masoudkarimi.core.designsystem"
 }
+
+dependencies {
+    implementation(libs.coil)
+}

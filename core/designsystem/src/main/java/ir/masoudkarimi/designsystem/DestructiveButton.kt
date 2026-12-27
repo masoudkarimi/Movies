@@ -1,15 +1,15 @@
 package ir.masoudkarimi.designsystem
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ir.masoudkarimi.designsystem.theme.LightTable
 
 @Composable
 fun DestructiveButton(
@@ -17,14 +17,13 @@ fun DestructiveButton(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) {
-    Button(
+    OutlinedButton(
         onClick = onClick,
-        colors = ButtonDefaults.buttonColors().copy(
-            containerColor = MaterialTheme.colorScheme.error
-        ),
-        modifier = modifier
-            .padding(8.dp)
-            .fillMaxWidth(),
-        content = content
-    )
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = LightTable.colors.ink),
+        border = BorderStroke(2.5.dp, LightTable.colors.ink),
+        contentPadding = ButtonPadding,
+        modifier = modifier.heightIn(min = ButtonMinHeight),
+    ) {
+        ProvideTextStyle(LightTable.typography.action) { content() }
+    }
 }
