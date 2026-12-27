@@ -21,6 +21,15 @@ class HiltPlugin : Plugin<Project> {
                 apply("com.google.dagger.hilt.android")
             }
 
+            // Hilt's processors read Kotlin metadata through kotlin-metadata-jvm, and the version they
+            // depend on can lag behind the Kotlin compiler. Keep it aligned with our Kotlin version.
+            val kotlinMetadata = libs.findLibrary("kotlin.metadata.jvm").get()
+            configurations.configureEach {
+                if (name.startsWith("ksp") || name.startsWith("hiltAnnotationProcessor")) {
+                    resolutionStrategy.force(kotlinMetadata)
+                }
+            }
+
             dependencies {
                 "implementation"(libs.findLibrary("hilt.android").get())
                 "ksp"(libs.findLibrary("hilt.android.compiler").get())

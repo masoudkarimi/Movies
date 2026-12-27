@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinTopLevelExtension
 
 internal fun Project.configureAndroidDefaultConfigs() {
     extensions.configure<BaseExtension> {
-        compileSdkVersion(libs.findVersion("compileSdk").get().toString().toInt())
+        compileSdkVersion("android-${libs.findVersion("compileSdk").get()}")
         defaultConfig {
             minSdk = libs.findVersion("minSdk").get().toString().toInt()
             targetSdk = libs.findVersion("targetSdk").get().toString().toInt()
