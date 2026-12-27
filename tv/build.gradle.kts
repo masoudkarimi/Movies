@@ -14,6 +14,8 @@ android {
 dependencies {
     implementation(projects.feature.moviesList)
     implementation(projects.feature.movieDetail)
+    implementation(projects.feature.basket)
+    implementation(projects.core.designsystem)
 
     implementation(projects.data.network)
     implementation(projects.data.movies)

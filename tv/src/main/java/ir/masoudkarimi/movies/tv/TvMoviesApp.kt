@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import ir.masoudkarimi.designsystem.film.lightTable
 
 @Composable
 fun TvMoviesApp(
@@ -22,14 +23,15 @@ fun TvMoviesApp(
     val selectedDestination = TvDestination.selectDestinationForRoute(currentRoute)
 
     TvNavigationDrawer(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .lightTable(),
         selectedDestination = selectedDestination,
         onDestinationClick = { destination ->
             navController.navigateToTopLevelDestination(destination)
         }
     ) {
         NavHost(
-            modifier = modifier,
             navController = navController,
             startDestination = TvDestination.Movies.route
         ) {
@@ -59,7 +61,16 @@ fun TvMoviesApp(
             }
 
             composable(route = TvDestination.Basket.route) {
-                TvPlaceholderScreen(title = "Basket")
+                TvBasketScreen(
+                    onMovieClick = { movie ->
+                        navController.navigate(
+                            TvDestination.movieDetailRoute(movie.id)
+                        )
+                    },
+                    onBrowseClick = {
+                        navController.navigateToTopLevelDestination(TvDestination.Movies)
+                    }
+                )
             }
 
             composable(route = TvDestination.Settings.route) {

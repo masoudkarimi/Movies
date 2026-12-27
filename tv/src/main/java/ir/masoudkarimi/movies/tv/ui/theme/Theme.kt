@@ -1,56 +1,50 @@
 package ir.masoudkarimi.movies.tv.ui.theme
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
+import ir.masoudkarimi.designsystem.theme.LightTableDarkColors
+import ir.masoudkarimi.designsystem.theme.LightTableTypography
+import ir.masoudkarimi.designsystem.theme.ProvideLightTable
 
-private val TvColorScheme = darkColorScheme(
-    background = TvBackground,
-    onBackground = TvOnBackground,
-    surface = TvSurface,
-    onSurface = TvOnBackground,
-    surfaceVariant = TvSurfaceFocused,
-    onSurfaceVariant = TvOnBackground,
-    secondaryContainer = TvDrawerItemSelected,
-    onSecondaryContainer = TvDrawerItemSelectedContent,
-    inverseSurface = TvDrawerItemFocused,
-    inverseOnSurface = TvOnBackground,
-    border = TvDrawerItemSelected,
-)
+private val TvColorScheme = with(LightTableDarkColors) {
+    darkColorScheme(
+        primary = mark,
+        onPrimary = onMark,
+        background = table,
+        onBackground = ink,
+        surface = table,
+        onSurface = ink,
+        surfaceVariant = film,
+        onSurfaceVariant = inkMuted,
+        border = ink,
+    )
+}
 
-private val TvExtraColors = TvMoviesColors(
-    cardContainer = TvSurface,
-    cardFocusedContainer = TvSurfaceFocused,
-    cardContent = TvOnBackground,
-    drawerItemContainer = Color.Transparent,
-    drawerItemContent = TvOnBackground,
-    drawerItemInactiveContent = TvContentInactive,
-    drawerItemFocusedContainer = TvDrawerItemFocused,
-    drawerItemFocusedContent = TvOnBackground,
-    drawerItemSelectedContainer = TvDrawerItemSelected,
-    drawerItemSelectedContent = TvDrawerItemSelectedContent,
-    buttonContainer = TvButtonContainer,
-    buttonContent = TvButtonContent,
-    buttonFocusedContainer = TvButtonFocusedContainer,
-    buttonFocusedContent = TvButtonFocusedContent,
-    buttonDisabledContainer = TvButtonDisabledContainer,
-    buttonDisabledContent = TvButtonDisabledContent,
-)
+// Sized to be read from across the room
+private val TvTypography = with(LightTableTypography()) {
+    copy(
+        screenTitle = screenTitle.copy(fontSize = 44.sp),
+        filmTitle = filmTitle.copy(fontSize = 64.sp),
+        fact = fact.copy(fontSize = 16.sp),
+        body = body.copy(fontSize = 18.sp),
+        action = action.copy(fontSize = 16.sp)
+    )
+}
 
+/** The light table with the room lights off. A TV is always dark, a lit table would be glaring. */
 @Composable
 fun TvMoviesTheme(
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalTvMoviesColors provides TvExtraColors) {
+    ProvideLightTable(
+        colors = LightTableDarkColors,
+        typography = TvTypography
+    ) {
         MaterialTheme(
             colorScheme = TvColorScheme,
             content = content,
         )
     }
 }
-
-val MaterialTheme.tvMoviesColors: TvMoviesColors
-    @Composable
-    get() = LocalTvMoviesColors.current

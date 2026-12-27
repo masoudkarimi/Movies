@@ -6,14 +6,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.NavigationDrawer
 import androidx.tv.material3.NavigationDrawerItem
 import androidx.tv.material3.NavigationDrawerItemDefaults
 import androidx.tv.material3.Text
-import ir.masoudkarimi.movies.tv.ui.theme.tvMoviesColors
+import ir.masoudkarimi.designsystem.theme.LightTable
 
 @Composable
 fun TvNavigationDrawer(
@@ -22,7 +22,7 @@ fun TvNavigationDrawer(
     modifier: Modifier,
     content: @Composable () -> Unit
 ) {
-    val tvColors = MaterialTheme.tvMoviesColors
+    val colors = LightTable.colors
 
     NavigationDrawer(
         modifier = modifier,
@@ -38,17 +38,17 @@ fun TvNavigationDrawer(
                         selected = selectedDestination.route == destination.route,
                         onClick = { onDestinationClick(destination) },
                         colors = NavigationDrawerItemDefaults.colors(
-                            containerColor = tvColors.drawerItemContainer,
-                            contentColor = tvColors.drawerItemContent,
-                            inactiveContentColor = tvColors.drawerItemInactiveContent,
-                            focusedContainerColor = tvColors.drawerItemFocusedContainer,
-                            focusedContentColor = tvColors.drawerItemFocusedContent,
-                            selectedContainerColor = tvColors.drawerItemSelectedContainer,
-                            selectedContentColor = tvColors.drawerItemSelectedContent,
-                            focusedSelectedContainerColor = tvColors.drawerItemSelectedContainer,
-                            focusedSelectedContentColor = tvColors.drawerItemSelectedContent,
-                            pressedSelectedContainerColor = tvColors.drawerItemSelectedContainer,
-                            pressedSelectedContentColor = tvColors.drawerItemSelectedContent
+                            containerColor = Color.Transparent,
+                            contentColor = colors.ink,
+                            inactiveContentColor = colors.inkMuted,
+                            focusedContainerColor = colors.mark,
+                            focusedContentColor = colors.onMark,
+                            selectedContainerColor = colors.film,
+                            selectedContentColor = colors.ink,
+                            focusedSelectedContainerColor = colors.mark,
+                            focusedSelectedContentColor = colors.onMark,
+                            pressedSelectedContainerColor = colors.mark,
+                            pressedSelectedContentColor = colors.onMark
                         ),
                         leadingContent = {
                             Icon(
@@ -57,7 +57,7 @@ fun TvNavigationDrawer(
                             )
                         }
                     ) {
-                        Text(text = destination.label)
+                        Text(text = destination.label, style = LightTable.typography.action)
                     }
                 }
             }
