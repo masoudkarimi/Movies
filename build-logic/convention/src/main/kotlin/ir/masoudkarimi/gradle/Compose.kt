@@ -14,6 +14,7 @@ internal fun Project.configureAndroidComposeDependencies() {
         add("implementation", libs.findLibrary("androidx.ui.graphics").get())
         add("implementation", libs.findLibrary("androidx.ui.tooling.preview").get())
         add("implementation", libs.findLibrary("androidx.material3").get())
+        add("implementation", libs.findLibrary("androidx.material.icons.core").get())
         add("implementation", libs.findLibrary("androidx.navigation.compose").get())
         add("implementation", libs.findLibrary("kotlinx.serialization.json").get())
         add("androidTestImplementation", libs.findLibrary("androidx.junit").get())

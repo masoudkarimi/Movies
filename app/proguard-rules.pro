@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Optional OEM-provided classes referenced by androidx.window (pulled in by Material3)
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**
