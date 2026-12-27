@@ -4,21 +4,29 @@ This project is an Android application named **Movie**, where users can explore 
 
 The project is built following **Clean Architecture** and the **MVVM** (Model-View-ViewModel) pattern to ensure a clean separation of concerns and maintainability.
 
-| Movies Screen                        | Basket Count                        | Movie Detail                        | Feature Flag Disabled                        | Debug Drawer                        |
-|--------------------------------------|-------------------------------------|-------------------------------------|----------------------------------------------|-------------------------------------|
-| ![Movies Screen](/images/shot_1.png) | ![Basket Count](/images/shot_2.png) | ![Movie Detail](/images/shot_3.png) | ![Feature Flag Disabled](/images/shot_4.png) | ![Debug Drawer](/images/shot_5.png) |
+### Light Table
+
+The UI follows one idea, a film editor's light table: movies run past as a film strip, adding a movie to the basket circles its frame in grease pencil, and opening a movie puts a loupe over it. Phone and TV share the design tokens and film components in `core:designsystem`.
+
+| Movies Screen                        | In the Basket                        | Movie Detail                        | Basket                              |
+|--------------------------------------|--------------------------------------|-------------------------------------|-------------------------------------|
+| ![Movies Screen](/images/shot_1.png) | ![In the Basket](/images/shot_2.png) | ![Movie Detail](/images/shot_3.png) | ![Basket](/images/shot_basket.png)  |
+
+| Feature Flag Disabled                        | Debug Drawer                        | Dark Theme                       |
+|----------------------------------------------|-------------------------------------|----------------------------------|
+| ![Feature Flag Disabled](/images/shot_4.png) | ![Debug Drawer](/images/shot_5.png) | ![Dark Theme](/images/shot_dark.png) |
 
 ### Android TV
 
-The project now includes a separate `tv` module with a Leanback launcher entry, Android TV banner, TV-specific theme, D-pad friendly navigation, wide movie cards, and a landscape detail screen.
+The project now includes a separate `tv` module with a Leanback launcher entry, Android TV banner, D-pad friendly navigation, a film strip where the loupe marks the focused movie, a basket, and a landscape detail screen.
 
 | App Icon                             | TV Banner                             |
 |--------------------------------------|---------------------------------------|
 | ![App Icon](/images/app-icon.png)    | ![TV Banner](/images/tv-banner.png)   |
 
-| TV Movies Screen                               |
-|------------------------------------------------|
-| ![TV Movies Screen](/images/tv-screenshot.png) |
+| TV Movies Screen                               | TV Movie Detail                               |
+|------------------------------------------------|-----------------------------------------------|
+| ![TV Movies Screen](/images/tv-screenshot.png) | ![TV Movie Detail](/images/tv-screenshot-detail.png) |
 
 To build the TV app:
 
@@ -50,15 +58,17 @@ The project is organized into multiple modules to follow a clean architecture ap
 2. **tv**: Dedicated Android TV entry point with TV navigation, theme, and screens.
 3. **feature:movies-list**: Handles the UI for displaying a list of movies.
 4. **feature:movie-detail**: Manages the UI for showing movie details.
-5. **data:network**: Handles network operations.
-6. **data:movies**: Manages movie-related data operations.
-7. **data:basket**: Handles basket data operations.
-8. **data:feature-flag**: Manages feature flag data.
-9. **domain:model**: Contains core data models.
-10. **domain:movies**: Includes use cases related to movies.
-11. **domain:basket**: Contains basket-related use cases.
-12. **domain:feature-flag**: Manages feature flag use cases.
-13. **core:android**: Contains Android-specific utilities.
+5. **feature:basket**: Shows the movies in the basket.
+6. **data:network**: Handles network operations.
+7. **data:movies**: Manages movie-related data operations.
+8. **data:basket**: Handles basket data operations.
+9. **data:feature-flag**: Manages feature flag data.
+10. **domain:model**: Contains core data models.
+11. **domain:movies**: Includes use cases related to movies.
+12. **domain:basket**: Contains basket-related use cases.
+13. **domain:feature-flag**: Manages feature flag use cases.
+14. **core:android**: Contains Android-specific utilities.
+15. **core:designsystem**: The Light Table theme (colors, Archivo typography) and film components, shared by `app` and `tv`.
 
 ---
 
@@ -69,7 +79,7 @@ Here's a visual representation of the dependencies between the modules, followin
 There are a few features that I didn't implement in the project but could be done later:
 
 1. **Exception handling and retrial process**: Add proper error handling and retry logic when calling repository functions or making network requests.
-2. **Design-system module**: Create a design system module to share reusable components across the project.
+2. **Design-system module**: ✅ Create a design system module to share reusable components across the project.
 3. **UI testing for feature flag**: Implement UI testing to ensure the button is not visible when the feature flag is disabled.
 4. **Debug drawer**: ✅ Implement a debug drawer that allows for dynamic changes to the feature flag state for debugging purposes.
 5. **Using ktlint library**: Integrate the ktlint library to enforce and control the code style across the project.
