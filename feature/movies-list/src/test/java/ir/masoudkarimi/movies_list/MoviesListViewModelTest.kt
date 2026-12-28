@@ -18,6 +18,7 @@ import ir.masoudkarimi.feature_flag.FeatureFlagRepository
 import ir.masoudkarimi.model.Movie
 import ir.masoudkarimi.movies.GetMoviesListUseCase
 import ir.masoudkarimi.movies.MoviesError
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -151,6 +152,33 @@ class MoviesListViewModelTest {
             assertThat(expectMostRecentItem().movies.map { it.movie }).isEqualTo(mockMovies)
         }
         coVerify(exactly = 1) { getMoviesListUseCase() }
+    }
+
+    @Test
+    fun `should not start a second load when the screen comes back during the first one`() = runTest {
+        val mockMovies = listOf(Movie(1, "Movie 1", ""))
+        val response = CompletableDeferred<Either<MoviesError, List<Movie>>>()
+        coEvery { getMoviesListUseCase() } coAnswers { response.await() }
+        viewModel = createMoviesListViewModel()
+
+        viewModel.uiState.test {
+            testScheduler.advanceUntilIdle()
+            cancelAndIgnoreRemainingEvents()
+        }
+        testScheduler.advanceTimeBy(6_000)
+
+        viewModel.uiState.test {
+            testScheduler.advanceUntilIdle()
+            response.complete(Either.Right(mockMovies))
+            testScheduler.advanceUntilIdle()
+            assertThat(expectMostRecentItem().movies.map { it.movie }).isEqualTo(mockMovies)
+        }
+        coVerify(exactly = 1) { getMoviesListUseCase() }
+    }
+
+    @Test
+    fun `should be loading before the first response`() {
+        assertThat(createMoviesListViewModel().uiState.value.isLoading).isTrue()
     }
 
     @Test

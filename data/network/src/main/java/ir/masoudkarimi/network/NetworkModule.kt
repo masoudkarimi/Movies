@@ -35,6 +35,8 @@ abstract class NetworkModule {
         @Singleton
         fun providesJson(): Json = Json {
             ignoreUnknownKeys = true
+            // Use the default value when the API returns null for a field that has one
+            coerceInputValues = true
         }
 
         @Provides

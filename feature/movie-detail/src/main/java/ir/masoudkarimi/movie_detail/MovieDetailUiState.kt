@@ -6,7 +6,7 @@ import ir.masoudkarimi.movies.AdjacentMovies
 
 @Stable
 data class MovieDetailUiState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val detail: MovieDetail? = null,
     val adjacentMovies: AdjacentMovies? = null,
     val isAddedToBasket: Boolean = false,

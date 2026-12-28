@@ -85,6 +85,7 @@ private fun MoviesListPreview() {
     LightTableTheme {
         MoviesListContent(
             uiState = MoviesListUiState(
+                isLoading = false,
                 movies = listOf(
                     MovieState(Movie(1, "The Shawshank Redemption", "", "1994", "9.3"), isAddedToBasket = false),
                     MovieState(Movie(2, "The Godfather", "", "1972", "9.2"), isAddedToBasket = true)

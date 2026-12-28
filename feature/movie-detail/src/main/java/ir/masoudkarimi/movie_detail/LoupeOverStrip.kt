@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
@@ -104,6 +105,6 @@ private fun BoxScope.Neighbour(
             .align(Alignment.Center)
             .offset(x = offset)
             .requiredSize(FrameWidth, FrameHeight)
-            .clickable { onClick(movie) }
+            .clickable(onClickLabel = "Open", role = Role.Button) { onClick(movie) }
     )
 }

@@ -12,6 +12,7 @@ import ir.masoudkarimi.model.Movie
 import ir.masoudkarimi.model.MovieDetail
 import ir.masoudkarimi.movies.GetAdjacentMoviesUseCase
 import ir.masoudkarimi.movies.GetMovieDetailUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,8 @@ class MovieDetailViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val movieId = savedStateHandle.get<String>("movieId")?.toIntOrNull()
+    private var detailJob: Job? = null
+    private var adjacentMoviesJob: Job? = null
     private val _uiState = MutableStateFlow(MovieDetailUiState())
     val uiState: StateFlow<MovieDetailUiState> = _uiState
         .onStart {
@@ -66,8 +69,9 @@ class MovieDetailViewModel @Inject constructor(
     }
 
     private fun fetchMovieDetails(movieId: Int) {
+        if (detailJob?.isActive == true) return
         setLoadingState(true)
-        viewModelScope.launch {
+        detailJob = viewModelScope.launch {
             getMovieDetail(movieId)
                 .onRight { detail ->
                     setMovieDetails(detail)
@@ -81,7 +85,8 @@ class MovieDetailViewModel @Inject constructor(
 
     /** The neighbours are an extra, so the screen works without them when they can't be loaded. */
     private fun fetchAdjacentMovies(movieId: Int) {
-        viewModelScope.launch {
+        if (adjacentMoviesJob?.isActive == true) return
+        adjacentMoviesJob = viewModelScope.launch {
             getAdjacentMovies(movieId)
                 .onRight { adjacentMovies ->
                     _uiState.update { it.copy(adjacentMovies = adjacentMovies) }
@@ -114,7 +119,6 @@ class MovieDetailViewModel @Inject constructor(
     }
 
     private fun checkItemInBasket(movie: Movie) {
-
         viewModelScope.launch {
             observeItemInBasket(movie)
                 .collect { isAddedToBasket ->

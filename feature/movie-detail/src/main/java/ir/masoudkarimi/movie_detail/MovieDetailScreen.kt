@@ -194,6 +194,7 @@ private fun MovieDetailPreview() {
     LightTableTheme {
         MovieDetailContent(
             uiState = MovieDetailUiState(
+                isLoading = false,
                 detail = MovieDetail(
                     movie = Movie(2, "The Godfather", "", "1972", "9.2", listOf("Crime", "Drama")),
                     runtime = "175 min",

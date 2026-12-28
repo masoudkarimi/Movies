@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -84,7 +85,12 @@ fun TvFilmStrip(
     val focusedMovie = movies.getOrNull(focusedIndex) ?: return
     var hasFocus by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val listState = rememberLazyListState()
+    LaunchedEffect(Unit) {
+        // Only composed frames can be focused, so make sure the focused one is on the screen
+        listState.scrollToItem(focusedIndex)
+        focusRequester.requestFocus()
+    }
 
     val focusedFrameStartPx = with(LocalDensity.current) { FocusedFrameStart.toPx() }
     val keepUnderLoupe = remember(focusedFrameStartPx) {
@@ -109,6 +115,7 @@ fun TvFilmStrip(
                         perforation = Perforation(along = 12.dp, across = 10.dp, pitch = 20.dp, inset = 7.dp)
                     )
                     .onFocusChanged { hasFocus = it.hasFocus },
+                state = listState,
                 contentPadding = PaddingValues(start = FocusedFrameStart, end = endPadding),
                 horizontalArrangement = Arrangement.spacedBy(FrameSpacing),
                 verticalAlignment = Alignment.CenterVertically

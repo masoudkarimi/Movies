@@ -18,7 +18,7 @@ data class MovieDto(
     @SerialName("poster")
     val posterUrl: String,
     @SerialName("images")
-    val images: List<String>,
+    val images: List<String> = emptyList(),
     @SerialName("year")
     val year: String? = null,
     @SerialName("imdb_rating")

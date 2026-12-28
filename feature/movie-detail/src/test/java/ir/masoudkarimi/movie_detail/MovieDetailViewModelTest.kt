@@ -8,6 +8,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import ir.masoudkarimi.basket.AddItemToBasketUseCase
 import ir.masoudkarimi.basket.BasketRepository
 import ir.masoudkarimi.basket.ObserveItemInBasketUseCase
@@ -20,6 +21,7 @@ import ir.masoudkarimi.movies.GetMovieDetailUseCase
 import ir.masoudkarimi.movies.GetMoviesListUseCase
 import ir.masoudkarimi.movies.MoviesError
 import ir.masoudkarimi.movies.MoviesRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -103,6 +105,32 @@ class MovieDetailViewModelTest {
         viewModel.uiState.test { cancelAndIgnoreRemainingEvents() }
 
         coVerify(exactly = 1) { moviesRepository.getMovieDetails(2) }
+    }
+
+    @Test
+    fun `does not start a second load when the screen comes back during the first one`() = runTest {
+        val response = CompletableDeferred<Either<MoviesError, MovieDetail>>()
+        val listResponse = CompletableDeferred<Either<MoviesError, List<Movie>>>()
+        coEvery { moviesRepository.getMovieDetails(2) } coAnswers { response.await() }
+        coEvery { moviesRepository.getMovies(any()) } coAnswers { listResponse.await() }
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test { cancelAndIgnoreRemainingEvents() }
+        testScheduler.advanceTimeBy(6_000)
+        viewModel.uiState.test {
+            response.complete(Either.Right(detail))
+            listResponse.complete(Either.Right(listOf(movie, nextMovie)))
+            assertThat(expectMostRecentItem().detail).isEqualTo(detail)
+        }
+
+        coVerify(exactly = 1) { moviesRepository.getMovieDetails(2) }
+        coVerify(exactly = 1) { moviesRepository.getMovies(any()) }
+        verify(exactly = 1) { basketRepository.observeProduct(movie) }
+    }
+
+    @Test
+    fun `is loading before the first response`() {
+        assertThat(createViewModel().uiState.value.isLoading).isTrue()
     }
 
     private fun createViewModel() = MovieDetailViewModel(

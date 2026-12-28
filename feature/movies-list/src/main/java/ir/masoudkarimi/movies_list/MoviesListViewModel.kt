@@ -13,6 +13,7 @@ import ir.masoudkarimi.model.Movie
 import ir.masoudkarimi.model.Product
 import ir.masoudkarimi.model.isSameProductAs
 import ir.masoudkarimi.movies.GetMoviesListUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +33,7 @@ class MoviesListViewModel @Inject constructor(
     featureFlagRepository: FeatureFlagRepository
 ) : ViewModel() {
 
-
+    private var loadJob: Job? = null
     private val _uiState = MutableStateFlow(MoviesListUiState())
     val uiState: StateFlow<MoviesListUiState> = combine(
         _uiState,
@@ -64,8 +65,9 @@ class MoviesListViewModel @Inject constructor(
     }
 
     private fun loadMovies() {
+        if (loadJob?.isActive == true) return
         _uiState.update { it.copy(isLoading = true) }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             moviesList()
                 .onRight { movies -> handleMoviesSuccess(movies) }
                 .onLeft { handleMoviesFailure() }
