@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import ir.masoudkarimi.designsystem.theme.LightTable
 
 @Composable
 fun TvPlaceholderScreen(
@@ -23,7 +23,8 @@ fun TvPlaceholderScreen(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineLarge
+            style = LightTable.typography.screenTitle,
+            color = LightTable.colors.ink
         )
     }
 }

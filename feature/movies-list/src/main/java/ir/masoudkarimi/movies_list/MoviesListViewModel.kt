@@ -11,7 +11,9 @@ import ir.masoudkarimi.feature_flag.FeatureFlag
 import ir.masoudkarimi.feature_flag.FeatureFlagRepository
 import ir.masoudkarimi.model.Movie
 import ir.masoudkarimi.model.Product
+import ir.masoudkarimi.model.isSameProductAs
 import ir.masoudkarimi.movies.GetMoviesListUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,7 +33,7 @@ class MoviesListViewModel @Inject constructor(
     featureFlagRepository: FeatureFlagRepository
 ) : ViewModel() {
 
-
+    private var loadJob: Job? = null
     private val _uiState = MutableStateFlow(MoviesListUiState())
     val uiState: StateFlow<MoviesListUiState> = combine(
         _uiState,
@@ -41,14 +43,12 @@ class MoviesListViewModel @Inject constructor(
         state.copy(
             isBasketEnabled = featureFlagEnabled,
             basketSize = basketContent.size,
-            movies = if (featureFlagEnabled){
-                updateMoviesWithBasketContent(state.movies, basketContent)
-            } else {
-                state.movies
-            }
+            basketPosterUrls = basketContent.filterIsInstance<Movie>().map { it.posterUrl },
+            movies = updateMoviesWithBasketContent(state.movies, basketContent)
         )
     }.onStart {
-        loadMovies()
+        // The flow restarts when the screen comes back after a while, the movies are still here then
+        if (_uiState.value.movies.isEmpty()) loadMovies()
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -60,13 +60,14 @@ class MoviesListViewModel @Inject constructor(
         basketContent: List<Product>
     ): List<MovieState> {
         return movies.map { movie ->
-            movie.copy(isAddedToBasket = basketContent.contains(movie.movie))
+            movie.copy(isAddedToBasket = basketContent.any(movie.movie::isSameProductAs))
         }
     }
 
     private fun loadMovies() {
+        if (loadJob?.isActive == true) return
         _uiState.update { it.copy(isLoading = true) }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             moviesList()
                 .onRight { movies -> handleMoviesSuccess(movies) }
                 .onLeft { handleMoviesFailure() }
@@ -78,7 +79,7 @@ class MoviesListViewModel @Inject constructor(
             state.copy(
                 isLoading = false,
                 error = null,
-                movies = state.movies + movies.map { movie ->
+                movies = movies.map { movie ->
                     MovieState(movie = movie, isAddedToBasket = false)
                 }
             )

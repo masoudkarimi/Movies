@@ -2,6 +2,7 @@ package ir.masoudkarimi.movies
 
 import arrow.core.Either
 import ir.masoudkarimi.model.Movie
+import ir.masoudkarimi.model.MovieDetail
 
 interface MoviesRepository {
     sealed interface Error {
@@ -13,5 +14,5 @@ interface MoviesRepository {
 
     }
     suspend fun getMovies(page: Int): Either<MoviesError, List<Movie>>
-    suspend fun getMovieDetails(movieId: Int): Either<MoviesError, Movie>
+    suspend fun getMovieDetails(movieId: Int): Either<MoviesError, MovieDetail>
 }

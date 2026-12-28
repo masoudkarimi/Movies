@@ -9,7 +9,10 @@ import ir.masoudkarimi.basket.AddItemToBasketUseCase
 import ir.masoudkarimi.basket.ObserveItemInBasketUseCase
 import ir.masoudkarimi.basket.RemoveFromBasketUseCase
 import ir.masoudkarimi.model.Movie
+import ir.masoudkarimi.model.MovieDetail
+import ir.masoudkarimi.movies.GetAdjacentMoviesUseCase
 import ir.masoudkarimi.movies.GetMovieDetailUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,16 +26,20 @@ import javax.inject.Inject
 class MovieDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getMovieDetail: GetMovieDetailUseCase,
+    private val getAdjacentMovies: GetAdjacentMoviesUseCase,
     private val addToBasket: AddItemToBasketUseCase,
     private val removeFromBasket: RemoveFromBasketUseCase,
     private val observeItemInBasket: ObserveItemInBasketUseCase
 ) : ViewModel() {
 
     private val movieId = savedStateHandle.get<String>("movieId")?.toIntOrNull()
+    private var detailJob: Job? = null
+    private var adjacentMoviesJob: Job? = null
     private val _uiState = MutableStateFlow(MovieDetailUiState())
     val uiState: StateFlow<MovieDetailUiState> = _uiState
         .onStart {
-            loadMovie()
+            // The flow restarts when the screen comes back after a while, the movie is still here then
+            if (_uiState.value.detail == null) loadMovie()
         }
         .stateIn(
             scope = viewModelScope,
@@ -43,6 +50,7 @@ class MovieDetailViewModel @Inject constructor(
     private fun loadMovie() {
         if (movieId != null) {
             fetchMovieDetails(movieId)
+            fetchAdjacentMovies(movieId)
         } else {
             setErrorState(ERROR_MISSING_MOVIE_ID)
         }
@@ -56,20 +64,32 @@ class MovieDetailViewModel @Inject constructor(
         _uiState.update { it.copy(isLoading = false, error = message) }
     }
 
-    private fun setMovieDetails(movie: Movie) {
-        _uiState.update { it.copy(isLoading = false, movie = movie, error = null) }
+    private fun setMovieDetails(detail: MovieDetail) {
+        _uiState.update { it.copy(isLoading = false, detail = detail, error = null) }
     }
 
     private fun fetchMovieDetails(movieId: Int) {
+        if (detailJob?.isActive == true) return
         setLoadingState(true)
-        viewModelScope.launch {
+        detailJob = viewModelScope.launch {
             getMovieDetail(movieId)
-                .onRight { movie ->
-                    setMovieDetails(movie)
-                    checkItemInBasket(movie)
+                .onRight { detail ->
+                    setMovieDetails(detail)
+                    checkItemInBasket(detail.movie)
                 }
                 .onLeft {
                     setErrorState(ERROR_LOADING_DETAILS)
+                }
+        }
+    }
+
+    /** The neighbours are an extra, so the screen works without them when they can't be loaded. */
+    private fun fetchAdjacentMovies(movieId: Int) {
+        if (adjacentMoviesJob?.isActive == true) return
+        adjacentMoviesJob = viewModelScope.launch {
+            getAdjacentMovies(movieId)
+                .onRight { adjacentMovies ->
+                    _uiState.update { it.copy(adjacentMovies = adjacentMovies) }
                 }
         }
     }
@@ -99,7 +119,6 @@ class MovieDetailViewModel @Inject constructor(
     }
 
     private fun checkItemInBasket(movie: Movie) {
-
         viewModelScope.launch {
             observeItemInBasket(movie)
                 .collect { isAddedToBasket ->

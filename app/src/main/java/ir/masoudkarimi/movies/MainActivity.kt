@@ -10,7 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import ir.masoudkarimi.movies.ui.theme.MoviesTheme
+import ir.masoudkarimi.designsystem.theme.LightTableTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MoviesTheme {
+            LightTableTheme {
                 ContentProvider {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
